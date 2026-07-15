@@ -1,6 +1,6 @@
 # Pong Game in C
 
-A classic Pong game implementation in C using SDL2 graphics library.
+A classic Pong game implementation in C using SDL2 graphics library with GCC compiler.
 
 ## Features
 
@@ -22,167 +22,162 @@ A classic Pong game implementation in C using SDL2 graphics library.
 ## Requirements
 
 - GCC compiler (C99 or later)
-- SDL2 library
-- CMake 3.10 or later (for building)
+- SDL2 development library
+- GNU Make or CMake (optional)
 - Windows/Linux/macOS
 
-## Installation & Building
+## Quick Start
 
 ### Windows with GCC
 
-#### Option 1: Using MinGW-w64 with Chocolatey (Easiest)
+#### Method 1: Using GCC Directly (Simplest)
 
-1. **Install Chocolatey** (if not already installed)
-   - Open PowerShell as Administrator
-   - Run: `Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))`
+1. **Install MinGW-w64**
+   - Download from [mingw-w64.org](https://www.mingw-w64.org/downloads/)
+   - Install to `C:\mingw64`
+   - Add `C:\mingw64\bin` to your PATH
 
-2. **Install MinGW, CMake, and Git**
-   ```powershell
-   choco install mingw cmake git
-   ```
-
-3. **Install SDL2**
-   ```powershell
-   choco install sdl2
-   ```
-
-4. **Build the Project**
-   ```bash
-   mkdir build
-   cd build
-   cmake .. -G "MinGW Makefiles"
-   cmake --build .
-   ```
-
-5. **Run the Game**
-   ```bash
-   pong.exe
-   ```
-
-#### Option 2: Manual MinGW Installation
-
-1. **Download and Install MinGW-w64**
-   - Visit [mingw-w64.org](https://www.mingw-w64.org/downloads/)
-   - Download the installer and run it
-   - Choose: Architecture: x86_64, Threads: posix, Exception: dwarf2
-   - Install to `C:\mingw64` (or your preferred location)
-
-2. **Add MinGW to PATH**
-   - Right-click "This PC" → Properties → Advanced system settings
-   - Click "Environment Variables"
-   - Under System variables, click "Path" → Edit
-   - Click "New" and add: `C:\mingw64\bin`
-   - Click OK and restart your terminal
-
-3. **Install CMake**
-   - Download from [cmake.org](https://cmake.org/download/)
-   - Run installer and add CMake to PATH
-
-4. **Install SDL2**
-   - Download SDL2 development library from [libsdl.org](https://www.libsdl.org/download-2.0.php)
+2. **Install SDL2 Development Library**
+   - Download SDL2-devel from [libsdl.org](https://www.libsdl.org/download-2.0.php)
    - Extract to `C:\SDL2`
-   - Add SDL2 to PATH:
-     - Add to Environment Variables: `C:\SDL2\bin`
 
-5. **Build the Project**
+3. **Compile and Run**
    ```bash
-   mkdir build
-   cd build
-   cmake .. -G "MinGW Makefiles" -DSDL2_DIR=C:\SDL2
-   cmake --build .
-   ```
-
-6. **Run the Game**
-   ```bash
+   gcc pong.c -o pong.exe -IC:\SDL2\include -LC:\SDL2\lib -lSDL2 -lm
    pong.exe
    ```
 
-#### Option 3: Automated Build Script (Windows Batch)
+#### Method 2: Using Batch Script
 
-Create a file named `build_windows.bat` in the project root:
+Create `compile.bat`:
 
 ```batch
 @echo off
-setlocal enabledelayedexpansion
+REM Compile Pong game with GCC
+gcc pong.c -o pong.exe -IC:\SDL2\include -LC:\SDL2\lib -lSDL2 -lm -Wall -O2
 
-echo Building Pong Game with GCC...
-echo.
-
-if not exist build (
-    mkdir build
+if %ERRORLEVEL% EQU 0 (
+    echo Compilation successful!
+    echo Running game...
+    pong.exe
+) else (
+    echo Compilation failed!
+    pause
 )
-
-cd build
-
-REM Run CMake with MinGW Makefiles
-cmake .. -G "MinGW Makefiles"
-
-REM Build the project
-cmake --build .
-
-cd ..
-
-echo.
-echo Build complete!
-echo.
-pause
-
-start build\pong.exe
 ```
 
-Double-click `build_windows.bat` to build and run automatically.
+Double-click `compile.bat` to compile and run.
 
-#### Option 4: Using WSL2 (Windows Subsystem for Linux)
+#### Method 3: Using Makefile
 
-If you prefer a Linux-like environment:
+Create `Makefile`:
 
-1. Install WSL2 and Ubuntu from Microsoft Store
-2. Open Ubuntu terminal and run:
-   ```bash
-   sudo apt-get update
-   sudo apt-get install libsdl2-dev cmake build-essential
-   ```
-3. Navigate to your project and build:
-   ```bash
-   mkdir build
-   cd build
-   cmake ..
-   make
-   ./pong
-   ```
+```makefile
+CC = gcc
+CFLAGS = -Wall -O2 -IC:\SDL2\include
+LDFLAGS = -LC:\SDL2\lib -lSDL2 -lm
+TARGET = pong.exe
+SRC = pong.c
 
-### Linux (Ubuntu/Debian)
+$(TARGET): $(SRC)
+	$(CC) $(CFLAGS) $(LDFLAGS) $< -o $@
+
+run: $(TARGET)
+	./$(TARGET)
+
+clean:
+	del $(TARGET)
+
+.PHONY: run clean
+```
+
+Then run:
+```bash
+make
+make run
+```
+
+### Linux with GCC
+
+#### Ubuntu/Debian
 
 ```bash
-sudo apt-get install libsdl2-dev cmake build-essential
-mkdir build
-cd build
-cmake ..
-make
+sudo apt-get update
+sudo apt-get install build-essential libsdl2-dev
+
+# Compile
+gcc pong.c -o pong -lSDL2 -lm
+
+# Run
 ./pong
 ```
 
-### Linux (Fedora/RHEL)
+#### Fedora/RHEL
 
 ```bash
-sudo dnf install SDL2-devel cmake gcc
-mkdir build
-cd build
-cmake ..
-make
+sudo dnf install gcc SDL2-devel
+
+# Compile
+gcc pong.c -o pong -lSDL2 -lm
+
+# Run
 ./pong
 ```
 
-### macOS (with Homebrew)
+#### Arch Linux
 
 ```bash
-brew install sdl2 cmake gcc
-mkdir build
-cd build
-cmake ..
-make
+sudo pacman -S base-devel sdl2
+
+# Compile
+gcc pong.c -o pong -lSDL2 -lm
+
+# Run
 ./pong
 ```
+
+### macOS with GCC
+
+```bash
+# Install GCC and SDL2 via Homebrew
+brew install gcc sdl2
+
+# Compile
+gcc-13 pong.c -o pong -I/usr/local/include -L/usr/local/lib -lSDL2 -lm
+
+# Run
+./pong
+```
+
+## Compilation Options
+
+### Basic Compilation
+```bash
+gcc pong.c -o pong -lSDL2 -lm
+```
+
+### With Warnings and Optimization
+```bash
+gcc pong.c -o pong -Wall -Wextra -O2 -lSDL2 -lm
+```
+
+### With Debug Information
+```bash
+gcc pong.c -o pong -g -Wall -lSDL2 -lm
+```
+
+### GCC Flags Explained
+| Flag | Purpose |
+|------|---------|
+| `-o pong` | Output filename |
+| `-Wall` | Show all warnings |
+| `-Wextra` | Show extra warnings |
+| `-O2` | Optimization level 2 |
+| `-g` | Include debug symbols |
+| `-lSDL2` | Link SDL2 library |
+| `-lm` | Link math library |
+| `-I/path` | Include directory for headers |
+| `-L/path` | Library directory for linking |
 
 ## Game Mechanics
 
@@ -236,28 +231,42 @@ You can easily customize the game by modifying constants at the top of `pong.c`:
 
 ## Troubleshooting
 
-### SDL2 not found
-- Ensure SDL2 development library is installed
-- On Windows with GCC, verify SDL2 is in PATH or specify: `cmake .. -DSDL2_DIR=C:\SDL2`
+### "gcc: command not found"
+- GCC is not installed or not in PATH
+- Install MinGW-w64 on Windows
+- Install build-essential on Linux: `sudo apt-get install build-essential`
+- Install GCC on macOS: `brew install gcc`
+
+### "SDL2 not found"
+- SDL2 development library not installed
+- On Windows: Install SDL2-devel and ensure paths are correct
 - On Linux: `sudo apt-get install libsdl2-dev`
+- On macOS: `brew install sdl2`
 
-### Build fails with "gcc not found"
-- Install MinGW-w64 or GCC
-- Verify GCC is in PATH: `gcc --version`
-- Restart terminal after adding to PATH
+### "undefined reference to `SDL_...`"
+- SDL2 library not being linked
+- Add `-lSDL2` flag to compilation command
+- Check SDL2 library path with `-L/path/to/SDL2/lib`
 
-### Build fails with "cmake not found"
-- Install CMake from [cmake.org](https://cmake.org/download/)
-- Add CMake to PATH and restart terminal
+### Compilation errors on Windows
+- Verify MinGW-w64 is properly installed
+- Check SDL2 header and library paths in compilation command
+- Use forward slashes or double backslashes in paths
 
 ### Game window won't appear
-- Ensure SDL2 runtime library is installed
-- On Windows, SDL2.dll should be findable (in PATH or same directory as exe)
-- Check that the build completed without errors
+- Ensure SDL2 runtime library is available
+- On Windows, SDL2.dll must be findable (in PATH or same directory as exe)
+- Try running from command prompt to see error messages
 
-### Permission denied on Linux/macOS
-- Make executable: `chmod +x pong`
-- Then run: `./pong`
+## Building with Make
+
+If you prefer using Make:
+
+1. Copy the Makefile provided in this repo
+2. Adjust paths if needed for your system
+3. Run: `make` to compile
+4. Run: `make run` to play
+5. Run: `make clean` to remove build artifacts
 
 ## Future Enhancements
 
